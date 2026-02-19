@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 12px;
+    color: #1a1a1a;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  .top-section {
+    padding: 14px 20px;
+    flex-shrink: 0;
+    background: #fff;
+    border-bottom: 1px solid #eee;
+  }
+
+  .content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 20px 0 20px;
+  }
+
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .header h1 {
+    font-size: 15px; font-weight: 800; color: #000;
+    letter-spacing: -0.02em;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .header h1 .brand {
+    font-size: 17px;
+    letter-spacing: -0.03em;
+  }
+  .header h1 .sep {
+    width: 1px; height: 14px; background: #ccc; display: inline-block;
+  }
+  .header h1 .subtitle {
+    font-size: 11px; font-weight: 400; color: #999; letter-spacing: 0.04em; text-transform: uppercase;
+  }
+
+  .header-actions { display: flex; gap: 6px; }
+
+  .icon-btn {
+    background: none;
+    border: none;
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #999;
+    transition: all 0.15s;
+  }
+
+  .icon-btn:hover { background: #f0f0f0; color: #000; }
+
+  .divider { height: 1px; background: #eee; margin: 16px 0; }
+
+  .section-label {
+    font-weight: 500;
+    font-size: 10px;
+    color: #999;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    display: block;
+  }
+
+  .ds-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .ds-input {
+    flex: 1; border: 1.5px solid #e0e0e0; border-radius: 8px;
+    padding: 0 10px; height: 36px; font-size: 13px; font-family: inherit;
+    outline: none; color: #1a1a1a; background: transparent; transition: border-color 0.15s;
+  }
+
+  .ds-input::placeholder { color: #ccc; }
+  .ds-input:focus { border-color: #1a1a1a; }
+
+  .labels { display: flex; gap: 10px; margin-bottom: 10px; }
+  .labels span { font-weight: 500; font-size: 10px; color: #999; letter-spacing: 0.06em; text-transform: uppercase; }
+  .labels .hex-label { width: 152px; }
+  .labels .name-label { flex: 1; }
+
+  .color-row { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; }
+
+  .hex-input-group {
+    display: flex;
+    align-items: center;
+    border: 1.5px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 0 10px;
+    height: 36px;
+    width: 152px;
+    transition: border-color 0.15s;
+  }
+
+  .hex-input-group:focus-within { border-color: #1a1a1a; }
+  .hex-input-group .hash { color: #bbb; font-size: 13px; margin-right: 4px; user-select: none; }
+
+  .hex-input-group input {
+    border: none; outline: none; font-size: 13px; width: 72px;
+    font-family: 'SF Mono', 'Cascadia Code', 'Consolas', monospace; color: #1a1a1a; background: transparent;
+  }
+
+  .color-preview {
+    width: 20px; height: 20px; border: 1px solid #e0e0e0;
+    border-radius: 50%; margin-left: auto; flex-shrink: 0; transition: background 0.15s;
+    position: relative; cursor: pointer; overflow: hidden;
+  }
+
+  .color-picker-input {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    opacity: 0; cursor: pointer; border: none; padding: 0;
+  }
+
+  .name-input {
+    flex: 1; border: 1.5px solid #e0e0e0; border-radius: 8px;
+    padding: 0 10px; height: 36px; font-size: 13px; font-family: inherit;
+    outline: none; color: #1a1a1a; background: transparent; transition: border-color 0.15s;
+  }
+
+  .name-input::placeholder { color: #ccc; }
+  .name-input:focus { border-color: #1a1a1a; }
+
+  .remove-btn {
+    background: none; border: none; cursor: pointer; color: #ccc;
+    font-size: 16px; padding: 2px 4px; line-height: 1; transition: color 0.15s;
+  }
+
+  .remove-btn:hover { color: #000; }
+
+  .add-more-btn {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: #f5f5f5; border: none; border-radius: 50px;
+    padding: 7px 16px; font-size: 11px; font-weight: 500;
+    font-family: inherit; cursor: pointer; color: #666;
+    letter-spacing: 0.04em; text-transform: uppercase;
+    transition: all 0.15s; margin-top: 4px;
+  }
+
+  .add-more-btn:hover { background: #eee; color: #1a1a1a; }
+  .add-more-btn .plus { font-size: 14px; font-weight: 500; }
+
+  /* Variants */
+  .variants-section { margin-top: 0; }
+
+  .variants-input {
+    width: 100%; border: 1.5px solid #e0e0e0; border-radius: 8px;
+    padding: 0 10px; height: 36px; font-size: 14px; font-family: inherit;
+    outline: none; color: #1a1a1a; background: transparent; transition: border-color 0.15s;
+    -moz-appearance: textfield;
+  }
+
+  .variants-input::-webkit-outer-spin-button,
+  .variants-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .variants-input:focus { border-color: #1a1a1a; }
+
+  .hint { font-size: 10px; color: #bbb; margin-top: 4px; line-height: 1.4; }
+
+  /* Display mode */
+  .mode-section { margin-top: 0; }
+
+  .mode-tabs {
+    display: flex;
+    gap: 6px;
+    border: none;
+    border-radius: 0;
+    overflow: visible;
+  }
+
+  .mode-tab {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    background: #f5f5f5;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 4px 6px;
+    font-size: 10px;
+    font-family: inherit;
+    font-weight: 500;
+    color: #999;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .mode-tab svg {
+    width: 22px;
+    height: 22px;
+  }
+  .mode-tab svg rect, .mode-tab svg line, .mode-tab svg circle {
+    stroke: #bbb;
+    transition: stroke 0.15s;
+  }
+  .mode-tab.active svg rect, .mode-tab.active svg line, .mode-tab.active svg circle {
+    stroke: #fff;
+  }
+  .mode-tab:hover svg rect, .mode-tab:hover svg line, .mode-tab:hover svg circle {
+    stroke: #666;
+  }
+  .mode-tab.active:hover svg rect, .mode-tab.active:hover svg line, .mode-tab.active:hover svg circle {
+    stroke: #fff;
+  }
+
+  .mode-tab:last-child { border-right: none; }
+  .mode-tab:hover { background: #eee; color: #555; }
+
+  .mode-tab.active {
+    background: #1a1a1a;
+    color: #fff;
+    font-weight: 600;
+  }
+  .mode-tab.active:hover { background: #333; }
+
+  /* Format checkboxes */
+  .format-section { margin-top: 0; }
+
+  .format-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+  }
+
+  .format-option {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: #1a1a1a;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .format-option input[type="checkbox"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border: 1.5px solid #ccc;
+    border-radius: 4px;
+    cursor: pointer;
+    position: relative;
+    flex-shrink: 0;
+    transition: all 0.15s;
+  }
+
+  .format-option input[type="checkbox"]:checked {
+    background: #1a1a1a;
+    border-color: #1a1a1a;
+  }
+
+  .format-option input[type="checkbox"]:checked::after {
+    content: '';
+    position: absolute;
+    left: 4.5px;
+    top: 1px;
+    width: 4px;
+    height: 8px;
+    border: solid #fff;
+    border-width: 0 1.5px 1.5px 0;
+    transform: rotate(45deg);
+  }
+
+  .format-option.all-option { font-weight: 600; }
+
+  /* Bottom section */
+  .bottom-section {
+    padding: 0 20px 16px 20px;
+    background: #fff;
+    flex-shrink: 0;
+  }
+
+  .checkbox-group { margin-bottom: 12px; }
+
+  .checkbox-group label {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 12px; color: #1a1a1a; cursor: pointer; margin-bottom: 8px; user-select: none;
+  }
+
+  .checkbox-group input[type="checkbox"] {
+    -webkit-appearance: none; appearance: none;
+    width: 34px; height: 18px; border: none;
+    border-radius: 50px; cursor: pointer; position: relative;
+    flex-shrink: 0; transition: all 0.2s;
+    background: #ddd;
+  }
+
+  .checkbox-group input[type="checkbox"]::after {
+    content: ''; position: absolute; left: 2px; top: 2px;
+    width: 14px; height: 14px; border-radius: 50%; background: #fff;
+    transition: transform 0.2s; border: none;
+    transform: none;
+  }
+
+  .checkbox-group input[type="checkbox"]:checked { background: #1a1a1a; }
+
+  .checkbox-group input[type="checkbox"]:checked::after {
+    transform: translateX(16px);
+    border: none;
+    width: 14px; height: 14px;
+  }
+
+  .generate-btn {
+    width: 100%; background: #1a1a1a; color: #fff; border: none;
+    border-radius: 50px; padding: 13px; font-size: 12px; font-weight: 600;
+    font-family: inherit; letter-spacing: 0.1em; cursor: pointer;
+    text-transform: uppercase; transition: all 0.15s;
+  }
+
+  .generate-btn:hover { background: #333; }
+  .generate-btn:active { background: #555; }
+
+  /* Advanced options */
+  .advanced-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: none;
+    border: none;
+    padding: 0;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    color: #1a1a1a;
+    cursor: pointer;
+    margin-top: 16px;
+    margin-bottom: 2px;
+  }
+
+  .advanced-toggle .arrow {
+    font-size: 16px;
+    font-weight: 600;
+    transition: transform 0.2s;
+    color: #999;
+  }
+
+  .advanced-toggle.open .arrow { transform: rotate(90deg); }
+
+  .advanced-content {
+    display: none;
+    padding-top: 10px;
+  }
+
+  .advanced-content.open { display: block; }
+
+  .adv-select {
+    width: 100%; border: 1.5px solid #e0e0e0; border-radius: 8px;
+    padding: 0 10px; height: 36px; font-size: 13px; font-family: inherit;
+    outline: none; color: #1a1a1a; background: #fff; transition: border-color 0.15s;
+    -webkit-appearance: none; appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%23999' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 32px;
+  }
+
+  .adv-select:focus { border-color: #1a1a1a; }
+
+  .adv-checks {
+    display: flex;
+    gap: 16px;
+  }
+
+  .adv-check {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: #1a1a1a;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .adv-check input[type="checkbox"] {
+    -webkit-appearance: none; appearance: none;
+    width: 16px; height: 16px; border: 1.5px solid #ccc;
+    border-radius: 4px; cursor: pointer; position: relative;
+    flex-shrink: 0; transition: all 0.15s;
+  }
+
+  .adv-check input[type="checkbox"]:checked {
+    background: #1a1a1a; border-color: #1a1a1a;
+  }
+
+  .adv-check input[type="checkbox"]:checked::after {
+    content: ''; position: absolute; left: 4.5px; top: 1px;
+    width: 4px; height: 8px; border: solid #fff;
+    border-width: 0 1.5px 1.5px 0; transform: rotate(45deg);
+  }
+
+  .desc-area {
+    width: 100%; border: 1.5px solid #e0e0e0; border-radius: 8px;
+    padding: 8px 10px; font-size: 12px; font-family: inherit;
+    outline: none; color: #1a1a1a; background: #fff; transition: border-color 0.15s;
+    resize: vertical; min-height: 60px; line-height: 1.4;
+  }
+
+  .desc-area:focus { border-color: #1a1a1a; }
+
+  .hex-input-group.error { border-color: #e55; }
+
+  .error-msg { color: #e55; font-size: 11px; margin-bottom: 10px; display: none; }
+  .error-msg.visible { display: block; }
+</style>
+</head>
+<body>
+
+<!-- Fixed top section -->
+<div class="top-section">
+  <div class="header">
+    <h1><span class="brand">Color Palette</span><span class="sep"></span><span class="subtitle">Maker</span></h1>
+    <div class="header-actions">
+      <button class="icon-btn" id="reset" title="Reset">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+          <path d="M3 3v5h5"/>
+          <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+          <path d="M16 21h5v-5"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<div class="content">
+
+  <div class="labels">
+    <span class="hex-label">HEX</span>
+    <span class="name-label">Color Name</span>
+  </div>
+
+  <div id="color-rows"></div>
+
+  <p id="error-msg" class="error-msg">Please enter at least one valid HEX color (3 or 6 characters).</p>
+
+  <button class="add-more-btn" id="add-more">
+    <span class="plus">+</span> ADD MORE
+  </button>
+
+  <!-- Variants -->
+  <div class="variants-section">
+    <div class="divider"></div>
+    <label class="section-label">VARIANTS</label>
+    <input type="number" id="variants" class="variants-input" value="9" min="2" max="30">
+    <p class="hint">Number of shades (e.g. 5, 7, 9 → 100, 200, 300...).</p>
+  </div>
+
+  <!-- Display mode -->
+  <div class="mode-section">
+    <div class="divider"></div>
+    <label class="section-label">DISPLAY MODE</label>
+    <div class="mode-tabs">
+      <button class="mode-tab active" data-mode="card-horizontal">
+        <svg viewBox="0 0 24 24" fill="none">
+          <rect x="2" y="3" width="20" height="7" rx="1.5" stroke-width="1.5" fill="none"/>
+          <rect x="2" y="14" width="20" height="7" rx="1.5" stroke-width="1.5" fill="none"/>
+          <rect x="4" y="5" width="5" height="3" rx="0.5" stroke-width="1" fill="none"/>
+          <line x1="11" y1="5.5" x2="20" y2="5.5" stroke-width="1"/>
+          <line x1="11" y1="8" x2="17" y2="8" stroke-width="1"/>
+          <rect x="4" y="16" width="5" height="3" rx="0.5" stroke-width="1" fill="none"/>
+          <line x1="11" y1="16.5" x2="20" y2="16.5" stroke-width="1"/>
+          <line x1="11" y1="19" x2="17" y2="19" stroke-width="1"/>
+        </svg>
+        Card H
+      </button>
+      <button class="mode-tab" data-mode="card-vertical">
+        <svg viewBox="0 0 24 24" fill="none">
+          <rect x="2" y="2" width="9" height="20" rx="1.5" stroke-width="1.5" fill="none"/>
+          <rect x="13" y="2" width="9" height="20" rx="1.5" stroke-width="1.5" fill="none"/>
+          <rect x="3.5" y="3.5" width="6" height="7" rx="0.5" stroke-width="1" fill="none"/>
+          <line x1="3.5" y1="13" x2="9.5" y2="13" stroke-width="1"/>
+          <line x1="3.5" y1="15.5" x2="8" y2="15.5" stroke-width="0.8"/>
+          <rect x="14.5" y="3.5" width="6" height="7" rx="0.5" stroke-width="1" fill="none"/>
+          <line x1="14.5" y1="13" x2="20.5" y2="13" stroke-width="1"/>
+          <line x1="14.5" y1="15.5" x2="19" y2="15.5" stroke-width="0.8"/>
+        </svg>
+        Card V
+      </button>
+      <button class="mode-tab" data-mode="list">
+        <svg viewBox="0 0 24 24" fill="none">
+          <circle cx="5" cy="5" r="2" stroke-width="1.2" fill="none"/>
+          <line x1="9" y1="5" x2="21" y2="5" stroke-width="1.2"/>
+          <circle cx="5" cy="12" r="2" stroke-width="1.2" fill="none"/>
+          <line x1="9" y1="12" x2="21" y2="12" stroke-width="1.2"/>
+          <circle cx="5" cy="19" r="2" stroke-width="1.2" fill="none"/>
+          <line x1="9" y1="19" x2="21" y2="19" stroke-width="1.2"/>
+        </svg>
+        List
+      </button>
+    </div>
+  </div>
+
+  <!-- Format selection -->
+  <div class="format-section">
+    <div class="divider"></div>
+    <label class="section-label">COLOR FORMAT</label>
+    <div class="format-options">
+      <label class="format-option all-option"><input type="checkbox" id="fmt-all" checked> All</label>
+      <label class="format-option"><input type="checkbox" id="fmt-hex" checked> HEX</label>
+      <label class="format-option"><input type="checkbox" id="fmt-rgb" checked> RGB</label>
+      <label class="format-option"><input type="checkbox" id="fmt-hsl" checked> HSL</label>
+      <label class="format-option"><input type="checkbox" id="fmt-oklch" checked> OKLCH</label>
+    </div>
+  </div>
+
+  <label class="section-label" style="margin-top:14px;">NAME FORMAT</label>
+  <select class="adv-select" id="name-format">
+    <option value="kebab">kebab-case (blue-500)</option>
+    <option value="camel">camelCase (blue500)</option>
+    <option value="pascal">PascalCase (Blue500)</option>
+    <option value="snake">snake_case (blue_500)</option>
+  </select>
+
+  <!-- Advanced options -->
+  <div class="divider"></div>
+  <button class="advanced-toggle" id="adv-toggle">
+    More options <span class="arrow">&#x203A;</span>
+  </button>
+  <div class="advanced-content" id="adv-content">
+
+    <label class="section-label" style="margin-top:10px;">MODES</label>
+    <div class="adv-checks">
+      <label class="adv-check"><input type="checkbox" id="mode-light" checked> Light</label>
+      <label class="adv-check"><input type="checkbox" id="mode-dark"> Dark</label>
+    </div>
+
+    <label class="section-label" style="margin-top:14px;">CODE SYNTAX</label>
+    <select class="adv-select" id="code-syntax">
+      <option value="web">Web</option>
+      <option value="ios">iOS</option>
+      <option value="android">Android</option>
+    </select>
+    <p class="hint">Se guardará en el campo "Code syntax" de la variable.</p>
+
+    <div style="margin-top:14px;">
+      <label class="adv-check"><input type="checkbox" id="auto-desc"> Add description</label>
+      <textarea class="desc-area" id="desc-text" style="margin-top:8px; display:none;">Color global generado a partir de la rampa cromática del sistema. Usar como referencia para derivar tokens semánticos y de componente.</textarea>
+    </div>
+  </div>
+</div>
+
+<!-- Bottom section -->
+<div class="bottom-section">
+  <div class="divider" style="margin-bottom: 12px; margin-top: 12px;"></div>
+  <div class="checkbox-group">
+    <label><input type="checkbox" id="add-styles"> Add to Styles</label>
+    <label><input type="checkbox" id="add-variables"> Add to Variables</label>
+  </div>
+  <button class="generate-btn" id="generate">GENERATE</button>
+</div>
+
+<script>
+  var colorRows = [{ hex: '', name: '' }];
+  var formatIds = ['fmt-hex', 'fmt-rgb', 'fmt-hsl', 'fmt-oklch'];
+  var displayMode = 'card-horizontal';
+  // Advanced toggle
+  document.getElementById('adv-toggle').addEventListener('click', function() {
+    this.classList.toggle('open');
+    document.getElementById('adv-content').classList.toggle('open');
+  });
+
+  // Show/hide description textarea
+  document.getElementById('auto-desc').addEventListener('change', function() {
+    document.getElementById('desc-text').style.display = this.checked ? 'block' : 'none';
+  });
+
+  // Mode tabs
+  document.querySelectorAll('.mode-tab').forEach(function(tab) {
+    tab.addEventListener('click', function() {
+      document.querySelectorAll('.mode-tab').forEach(function(t) { t.classList.remove('active'); });
+      tab.classList.add('active');
+      displayMode = tab.dataset.mode;
+    });
+  });
+
+  function renderRows() {
+    var container = document.getElementById('color-rows');
+    container.innerHTML = '';
+
+    colorRows.forEach(function(row, index) {
+      var div = document.createElement('div');
+      div.className = 'color-row';
+
+      var bgColor = isValidHex(row.hex) ? '#' + expandHex(row.hex) : '#ffffff';
+      var borderStyle = isValidHex(row.hex) ? 'border-color: transparent;' : '';
+
+      var pickerVal = isValidHex(row.hex) ? '#' + expandHex(row.hex) : '#ffffff';
+
+      div.innerHTML =
+        '<div class="hex-input-group">' +
+          '<span class="hash">#</span>' +
+          '<input type="text" maxlength="6" placeholder="" value="' + row.hex + '" data-index="' + index + '" class="hex-value">' +
+          '<div class="color-preview" style="background:' + bgColor + ';' + borderStyle + '" data-index="' + index + '">' +
+            '<input type="color" class="color-picker-input" value="' + pickerVal + '" data-index="' + index + '">' +
+          '</div>' +
+        '</div>' +
+        '<input type="text" class="name-input" placeholder="Color Name" value="' + escapeHtml(row.name) + '" data-index="' + index + '">' +
+        (colorRows.length > 1 ? '<button class="remove-btn" data-index="' + index + '">&times;</button>' : '');
+
+      container.appendChild(div);
+    });
+
+    container.querySelectorAll('.hex-value').forEach(function(input) {
+      input.addEventListener('input', function(e) {
+        var idx = parseInt(e.target.dataset.index);
+        var val = e.target.value.replace(/[^0-9a-fA-F]/g, '').substring(0, 6);
+        e.target.value = val;
+        colorRows[idx].hex = val;
+        var preview = e.target.parentElement.querySelector('.color-preview');
+        if (isValidHex(val)) {
+          preview.style.background = '#' + expandHex(val);
+          preview.style.borderColor = 'transparent';
+        } else {
+          preview.style.background = '#ffffff';
+          preview.style.borderColor = '#e0e0e0';
+        }
+        document.getElementById('error-msg').classList.remove('visible');
+        e.target.parentElement.classList.remove('error');
+      });
+    });
+
+    container.querySelectorAll('.name-input').forEach(function(input) {
+      input.addEventListener('input', function(e) {
+        colorRows[parseInt(e.target.dataset.index)].name = e.target.value;
+      });
+    });
+
+    container.querySelectorAll('.remove-btn').forEach(function(btn) {
+      btn.addEventListener('click', function(e) {
+        colorRows.splice(parseInt(e.target.dataset.index), 1);
+        renderRows();
+      });
+    });
+
+    container.querySelectorAll('.color-picker-input').forEach(function(picker) {
+      picker.addEventListener('input', function(e) {
+        var idx = parseInt(e.target.dataset.index);
+        var hex = e.target.value.replace('#', '');
+        colorRows[idx].hex = hex;
+        var row = e.target.closest('.color-row');
+        var hexInput = row.querySelector('.hex-value');
+        var preview = row.querySelector('.color-preview');
+        hexInput.value = hex;
+        preview.style.background = '#' + hex;
+        preview.style.borderColor = 'transparent';
+        document.getElementById('error-msg').classList.remove('visible');
+        hexInput.parentElement.classList.remove('error');
+      });
+    });
+  }
+
+  function isValidHex(hex) {
+    return /^[0-9a-fA-F]{3}$/.test(hex) || /^[0-9a-fA-F]{6}$/.test(hex);
+  }
+
+  function expandHex(hex) {
+    if (hex.length === 3) return hex[0]+hex[0]+hex[1]+hex[1]+hex[2]+hex[2];
+    return hex;
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  function getSelectedFormats() {
+    var formats = [];
+    formatIds.forEach(function(id) {
+      if (document.getElementById(id).checked) {
+        formats.push(id.replace('fmt-', ''));
+      }
+    });
+    return formats;
+  }
+
+  function syncAllCheckbox() {
+    var allChecked = formatIds.every(function(id) { return document.getElementById(id).checked; });
+    document.getElementById('fmt-all').checked = allChecked;
+  }
+
+  // "All" checkbox logic
+  document.getElementById('fmt-all').addEventListener('change', function(e) {
+    var checked = e.target.checked;
+    formatIds.forEach(function(id) {
+      document.getElementById(id).checked = checked;
+    });
+    // If unchecking all, keep at least HEX
+    if (!checked) {
+      document.getElementById('fmt-hex').checked = true;
+    }
+  });
+
+  // Individual format checkboxes
+  formatIds.forEach(function(id) {
+    document.getElementById(id).addEventListener('change', function() {
+      // Ensure at least one is checked
+      var anyChecked = formatIds.some(function(fid) { return document.getElementById(fid).checked; });
+      if (!anyChecked) {
+        document.getElementById(id).checked = true;
+      }
+      syncAllCheckbox();
+    });
+  });
+
+  document.getElementById('add-more').addEventListener('click', function() {
+    colorRows.push({ hex: '', name: '' });
+    renderRows();
+    document.querySelector('.content').scrollTop = document.querySelector('.content').scrollHeight;
+  });
+
+  document.getElementById('reset').addEventListener('click', function() {
+    colorRows = [{ hex: '', name: '' }];
+    document.getElementById('add-styles').checked = false;
+    document.getElementById('add-variables').checked = false;
+    document.getElementById('variants').value = '9';
+    document.getElementById('fmt-all').checked = true;
+    formatIds.forEach(function(id) { document.getElementById(id).checked = true; });
+    displayMode = 'card-horizontal';
+    document.querySelectorAll('.mode-tab').forEach(function(t) { t.classList.remove('active'); });
+    document.querySelector('.mode-tab[data-mode="card-horizontal"]').classList.add('active');
+    document.getElementById('error-msg').classList.remove('visible');
+    // Reset advanced options
+    document.getElementById('name-format').value = 'kebab';
+    document.getElementById('mode-light').checked = true;
+    document.getElementById('mode-dark').checked = false;
+    document.getElementById('code-syntax').value = 'web';
+    document.getElementById('auto-desc').checked = false;
+    document.getElementById('desc-text').value = 'Color global generado a partir de la rampa cromática del sistema. Usar como referencia para derivar tokens semánticos y de componente.';
+    document.getElementById('desc-text').style.display = 'none';
+    // Close advanced panel
+    document.getElementById('adv-toggle').classList.remove('open');
+    document.getElementById('adv-content').classList.remove('open');
+    renderRows();
+  });
+
+  document.getElementById('generate').addEventListener('click', function() {
+    var validColors = colorRows.filter(function(c) { return isValidHex(c.hex); });
+    if (validColors.length === 0) {
+      document.getElementById('error-msg').classList.add('visible');
+      document.querySelectorAll('.hex-input-group').forEach(function(group) {
+        if (!isValidHex(group.querySelector('.hex-value').value)) group.classList.add('error');
+      });
+      return;
+    }
+
+    var variantCount = parseInt(document.getElementById('variants').value, 10);
+    if (isNaN(variantCount) || variantCount < 2) variantCount = 9;
+    if (variantCount > 30) variantCount = 30;
+
+    parent.postMessage({
+      pluginMessage: {
+        type: 'generate',
+        colors: validColors.map(function(c, i) {
+          return { hex: expandHex(c.hex), name: c.name || ('Color ' + (i + 1)) };
+        }),
+        variantCount: variantCount,
+        displayMode: displayMode,
+        formats: getSelectedFormats(),
+        tokenType: 'global',
+        dsName: '',
+        nameFormat: document.getElementById('name-format').value,
+        modeLight: document.getElementById('mode-light').checked,
+        modeDark: document.getElementById('mode-dark').checked,
+        codeSyntax: document.getElementById('code-syntax').value,
+        autoDesc: document.getElementById('auto-desc').checked,
+        descText: document.getElementById('desc-text').value,
+        addToStyles: document.getElementById('add-styles').checked,
+        addToVariables: document.getElementById('add-variables').checked,
+      }
+    }, '*');
+  });
+
+  window.onmessage = function(event) {
+    var msg = event.data.pluginMessage;
+    if (!msg) return;
+    if (msg.type === 'picked-color') {
+      var emptyIdx = -1;
+      for (var i = 0; i < colorRows.length; i++) {
+        if (!colorRows[i].hex) { emptyIdx = i; break; }
+      }
+      if (emptyIdx !== -1) {
+        colorRows[emptyIdx].hex = msg.hex;
+        if (msg.name && !colorRows[emptyIdx].name) colorRows[emptyIdx].name = msg.name;
+      } else {
+        colorRows.push({ hex: msg.hex, name: msg.name || '' });
+      }
+      renderRows();
+    }
+  };
+
+  renderRows();
+</script>
+</body>
+</html>

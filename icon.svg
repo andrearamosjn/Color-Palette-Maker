@@ -1,0 +1,15 @@
+<svg width="128" height="128" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background -->
+  <rect width="128" height="128" rx="20" fill="#111111"/>
+
+  <!-- Color ramp bars - 5 bars with gradient light to dark -->
+  <rect x="16" y="20" width="16" height="56" rx="5" fill="#E8E8E8"/>
+  <rect x="36" y="20" width="16" height="56" rx="5" fill="#B0B0B0"/>
+  <rect x="56" y="20" width="16" height="56" rx="5" fill="#787878"/>
+  <rect x="76" y="20" width="16" height="56" rx="5" fill="#444444"/>
+  <rect x="96" y="20" width="16" height="56" rx="5" fill="#1a1a1a" stroke="#333" stroke-width="1"/>
+
+  <!-- Bottom text area -->
+  <text x="64" y="100" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="700" font-size="17" fill="#ffffff" letter-spacing="-0.5">Exactly</text>
+  <text x="64" y="114" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="400" font-size="8" fill="#666666" letter-spacing="1.5">COLOR RAMP</text>
+</svg>
