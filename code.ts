@@ -1304,10 +1304,11 @@ figma.ui.onmessage = async (msg: { type: string } & Record<string, unknown>) => 
     await figma.loadFontAsync({ family: 'Inter', style: 'Bold' });
 
     // ── Components page ──
-    let compPage = figma.root.children.find((p) => p.name === 'Components') as PageNode | undefined;
+    const COMP_PAGE_NAME = '_ColorPaletteMaker_Components';
+    let compPage = figma.root.children.find((p) => p.name === COMP_PAGE_NAME) as PageNode | undefined;
     if (!compPage) {
       compPage = figma.createPage();
-      compPage.name = 'Components';
+      compPage.name = COMP_PAGE_NAME;
     }
 
     // ── Create outer frame (fixed width = user can resize, auto height) ──

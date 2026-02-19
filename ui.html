@@ -725,7 +725,13 @@
   document.getElementById('add-more').addEventListener('click', function() {
     colorRows.push({ hex: '', name: '' });
     renderRows();
-    document.querySelector('.content').scrollTop = document.querySelector('.content').scrollHeight;
+    var rows = document.querySelectorAll('.color-row');
+    var lastRow = rows[rows.length - 1];
+    if (lastRow) {
+      lastRow.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      var hexInput = lastRow.querySelector('.hex-value');
+      if (hexInput) hexInput.focus();
+    }
   });
 
   document.getElementById('reset').addEventListener('click', function() {
